@@ -1,0 +1,15 @@
+import 'dotenv/config';
+import express from 'express';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { pool } from './db.js';
+import { searchProducts } from './search.js';
+const app = express(); const port = Number(process.env.PORT || 3000);
+const root = path.dirname(fileURLToPath(import.meta.url));
+app.disable('x-powered-by'); app.use(express.json({ limit:'32kb' }));
+app.use(express.static(path.join(root, '../public')));
+app.get('/api/health', async (_req,res) => { try { await pool.query('SELECT 1'); res.json({ status:'ok' }); } catch { res.status(503).json({ status:'unavailable' }); } });
+app.get('/api/v1/products', async (req,res,next) => { try { res.json(await searchProducts(pool, req.query)); } catch (error) { next(error); } });
+app.use((error,_req,res,_next) => { res.status(error.status || 500).json({ error:error.status ? error.message : 'Erro interno ao consultar os resultados.' }); });
+app.listen(port, () => console.log(`ARA 21 disponível em http://localhost:${port}`));
+process.on('SIGTERM', async () => { await pool.end(); process.exit(0); });

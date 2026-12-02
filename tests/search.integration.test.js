@@ -1,0 +1,11 @@
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import pg from 'pg';
+import { searchProducts } from '../src/search.js';
+const pool = new pg.Pool({ connectionString:process.env.DATABASE_URL || 'postgres://ara21:ara21@localhost:5432/ara21' });
+before(async()=>{ process.env.CURSOR_SECRET='integration-test-secret'; await pool.query('SELECT 1'); });
+after(async()=>pool.end());
+test('facets and minimum/maximum price narrow results', async()=>{ const result=await searchProducts(pool,{category:'Áudio',minPrice:'150',maxPrice:'400',limit:'50'}); assert.ok(result.items.length>0);assert.ok(result.items.every(x=>x.category==='Áudio'&&x.price>=150&&x.price<=400));assert.ok(result.facets.categories.length>0); });
+test('cursor returns a stable next page without duplicate items', async()=>{ const first=await searchProducts(pool,{sort:'price_asc',limit:'3'});assert.equal(first.items.length,3);assert.ok(first.page.nextCursor);const second=await searchProducts(pool,{sort:'price_asc',limit:'3',cursor:first.page.nextCursor});const ids=new Set(first.items.map(x=>String(x.id)));assert.equal(second.items.length,3);assert.ok(second.items.every(x=>!ids.has(String(x.id))));assert.ok(first.items.at(-1).price<=second.items[0].price); });
+test('cursor cannot be reused with different filters or modified', async()=>{const first=await searchProducts(pool,{q:'fone',limit:'2'});await assert.rejects(searchProducts(pool,{q:'caixa',limit:'2',cursor:first.page.nextCursor}),{status:400});const tampered=first.page.nextCursor.slice(0,-1)+'x';await assert.rejects(searchProducts(pool,{q:'fone',limit:'2',cursor:tampered}),{status:400});});
+test('tag filters use all selected tags',async()=>{const result=await searchProducts(pool,{tags:['bluetooth','wireless'],limit:'50'});assert.ok(result.items.length>0);assert.ok(result.items.every(item=>item.tags.includes('bluetooth')&&item.tags.includes('wireless')));});
