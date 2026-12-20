@@ -41,6 +41,12 @@ docker compose up --build
 
 A interface fica disponível em `http://localhost:3000` e a API em `http://localhost:3000/api/v1/products`. Para encerrar, use `docker compose down`.
 
+Testes unitários da busca (validação, clamp de limite, cursor HMAC adulterado/de outra busca e SQL parametrizado), sem banco:
+
+```bash
+npm test
+```
+
 Para executar a suíte de integração, defina `DATABASE_URL` para um PostgreSQL inicializado com os arquivos de `db/` e rode:
 
 ```bash
