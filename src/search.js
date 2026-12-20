@@ -1,11 +1,11 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 const sorts = {
-  relevance: { order: "score DESC, p.id ASC", cursor: (v, p, scoreSql) => `(${scoreSql} < ${p} OR (${scoreSql} = ${p} AND p.id > ${p + 1}))`, values: v => [v.score, v.id] },
-  price_asc: { order: "p.price_cents ASC, p.id ASC", cursor: (v, p) => `(p.price_cents, p.id) > (${p}, ${p + 1})`, values: v => [v.price, v.id] },
-  price_desc: { order: "p.price_cents DESC, p.id DESC", cursor: (v, p) => `(p.price_cents, p.id) < (${p}, ${p + 1})`, values: v => [v.price, v.id] },
-  newest: { order: "p.created_at DESC, p.id DESC", cursor: (v, p) => `(p.created_at, p.id) < (${p}, ${p + 1})`, values: v => [v.createdAt, v.id] },
-  name: { order: "p.name ASC, p.id ASC", cursor: (v, p) => `(p.name, p.id) > (${p}, ${p + 1})`, values: v => [v.name, v.id] }
+  relevance: { order: "score DESC, p.id ASC", cursor: (v, p, scoreSql) => `(${scoreSql} < $${p} OR (${scoreSql} = $${p} AND p.id > $${p + 1}))`, values: v => [v.score, v.id] },
+  price_asc: { order: "p.price_cents ASC, p.id ASC", cursor: (v, p) => `(p.price_cents, p.id) > ($${p}, $${p + 1})`, values: v => [v.price, v.id] },
+  price_desc: { order: "p.price_cents DESC, p.id DESC", cursor: (v, p) => `(p.price_cents, p.id) < ($${p}, $${p + 1})`, values: v => [v.price, v.id] },
+  newest: { order: "p.created_at DESC, p.id DESC", cursor: (v, p) => `(p.created_at, p.id) < ($${p}, $${p + 1})`, values: v => [v.createdAt, v.id] },
+  name: { order: "p.name ASC, p.id ASC", cursor: (v, p) => `(p.name, p.id) > ($${p}, $${p + 1})`, values: v => [v.name, v.id] }
 };
 const secret = () => process.env.CURSOR_SECRET || 'local-demo-secret-change-me';
 const sign = data => createHmac('sha256', secret()).update(data).digest('base64url');
