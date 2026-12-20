@@ -4,7 +4,19 @@
   "private": true,
   "description": "Busca facetada com PostgreSQL, filtros eficientes e paginação por cursor estável.",
   "type": "module",
-  "scripts": {"start":"node src/server.js", "dev":"node --watch src/server.js", "test:integration":"node --test tests/*.test.js", "seed":"node src/seed.js"},
-  "engines":{"node":">=20"},
-  "dependencies":{"dotenv":"^16.4.7","express":"^4.21.2","pg":"^8.13.1"}
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test:integration": "node --test tests/*.test.js",
+    "seed": "node src/seed.js",
+    "test": "node --test tests/search.unit.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
 }
